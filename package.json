@@ -1,6 +1,6 @@
 {
   "name": "@zephren/backend-tcg",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Reusable authoritative Express + SQLite + SSE multiplayer backend for TCG games built on @zephren/tcg-engine and @zephren/common-tcg.",
   "type": "module",
   "main": "./dist/index.js",
