@@ -1,0 +1,56 @@
+{
+  "name": "@zephren/backend-tcg",
+  "version": "0.1.0",
+  "description": "Reusable authoritative Express + SQLite + SSE multiplayer backend for TCG games built on @zephren/tcg-engine and @zephren/common-tcg.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/zephren/backend-tcg.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "clean": "rm -rf dist",
+    "typecheck": "tsc --noEmit",
+    "build:js": "bun build src/index.ts --outdir dist --target bun --format esm --packages external --sourcemap=linked",
+    "build:types": "tsc -p tsconfig.build.json",
+    "build": "bun run clean && bun run build:js && bun run build:types",
+    "test": "bun test tests",
+    "prepublishOnly": "bun run typecheck && bun run test && bun run build",
+    "package:publish": "npm version patch --no-git-tag-version && git add . && git commit -m 'Publish' && git push"
+  },
+  "peerDependencies": {
+    "@zephren/common-tcg": "^0.1.0",
+    "@zephren/tcg-engine": "^0.1.0"
+  },
+  "dependencies": {
+    "better-sse": "^0.16.1",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@zephren/common-tcg": "^0.1.0",
+    "@zephren/tcg-engine": "^0.1.0",
+    "eventsource-client": "^1.2.0",
+    "typescript": "^7.0.2"
+  }
+}
