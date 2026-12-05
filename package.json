@@ -1,6 +1,6 @@
 {
   "name": "@zephren/backend-tcg",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Reusable authoritative Express + SQLite + SSE multiplayer backend for TCG games built on @zephren/tcg-engine and @zephren/common-tcg.",
   "type": "module",
   "main": "./dist/index.js",
@@ -36,8 +36,8 @@
     "packages:status": "bun run scripts/zephren-links.ts status"
   },
   "peerDependencies": {
-    "@zephren/common-tcg": "^0.1.0",
-    "@zephren/tcg-engine": "^0.1.0"
+    "@zephren/common-tcg": "^0.1.5",
+    "@zephren/tcg-engine": "^0.1.3"
   },
   "dependencies": {
     "better-sse": "^0.16.1",
@@ -51,8 +51,8 @@
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
-    "@zephren/common-tcg": "^0.1.0",
-    "@zephren/tcg-engine": "^0.1.0",
+    "@zephren/common-tcg": "^0.1.5",
+    "@zephren/tcg-engine": "^0.1.3",
     "eventsource-client": "^1.2.0",
     "typescript": "^7.0.2"
   }
