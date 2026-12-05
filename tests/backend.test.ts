@@ -100,10 +100,14 @@ describe("@zephren/backend-tcg", () => {
     ignoreDailyLimit?: boolean;
     roomTtlMs?: number;
     botActionDelayMs?: number;
+    minPlayers?: number;
+    maxPlayers?: number;
   }) {
     const config = createTestBackendConfig({
       roomTtlMs: opts?.roomTtlMs,
       botActionDelayMs: opts?.botActionDelayMs ?? 15,
+      minPlayers: opts?.minPlayers,
+      maxPlayers: opts?.maxPlayers,
     });
     const db = openTcgDatabase(":memory:");
     const accountService = new AccountService(db);
@@ -114,6 +118,8 @@ describe("@zephren/backend-tcg", () => {
     const manager = new RoomManager({
       starterDecks: config.starterDecks,
       match: config.match,
+      minPlayers: config.minPlayers,
+      maxPlayers: config.maxPlayers,
       roomTtlMs: config.roomTtlMs,
       botActionDelayMs: config.botActionDelayMs,
     });
@@ -240,8 +246,26 @@ describe("@zephren/backend-tcg", () => {
     });
     expect(joinRes.status).toBe(200);
     const joined = (await joinRes.json()) as JoinRoomResponse;
-    expect(joined.roomState.players.player2?.isBot).toBe(true);
-    expect(joined.roomState.gameState?.zones["player1:hand"]?.entityIds).toBeUndefined();
+    expect(joined.roomState.players.find((p) => p.playerId === "player2")?.isBot).toBe(true);
+    expect(joined.roomState.status).toBe("waiting");
+    expect(joined.roomState.gameState).toBeNull();
+
+    // Host explicitly starts the match
+    const startRes = await fetch(`${baseUrl}/api/rooms/${created.roomId}/start`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Player-Token": created.playerToken,
+      },
+      body: JSON.stringify({}),
+    });
+    expect(startRes.status).toBe(200);
+    const started = (await startRes.json()) as {
+      ok: boolean;
+      roomState: RoomStateEvent;
+    };
+    expect(started.roomState.status).toBe("playing");
+    expect(started.roomState.gameState?.zones["player2:hand"]?.entityIds).toBeUndefined();
 
     // Host submits mulligan -> Turn 1 Action Phase
     const mRes = await fetch(`${baseUrl}/api/rooms/${created.roomId}/actions`, {
@@ -305,6 +329,123 @@ describe("@zephren/backend-tcg", () => {
       },
     );
     expect(rematchRes.status).toBe(200);
+  });
+
+  test("supports 3-player rooms with bots, host-only start, and multi-player elimination", async () => {
+    const { baseUrl, trackRecorder } = await startServer({
+      minPlayers: 2,
+      maxPlayers: 4,
+    });
+
+    const createRes = await fetch(`${baseUrl}/api/rooms`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        deckId: TEST_STARTER_ALPHA.id,
+        playerName: "Alice",
+        maxPlayers: 3,
+        bots: [{ deckId: TEST_STARTER_BETA.id, playerName: "Bot Two" }],
+      }),
+    });
+    expect(createRes.status).toBe(201);
+    const created = (await createRes.json()) as CreateRoomResponse;
+    expect(created.roomState.maxPlayers).toBe(3);
+    expect(created.roomState.players).toHaveLength(2);
+    expect(created.roomState.status).toBe("waiting");
+
+    const hostSse = trackRecorder(
+      openSseRecorder(baseUrl, created.roomId, created.playerToken),
+    );
+    await hostSse.waitForEvent((e) => e.status === "waiting");
+
+    // Player 3 joins
+    const joinRes = await fetch(`${baseUrl}/api/rooms/${created.roomId}/join`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        deckId: TEST_STARTER_ALPHA.id,
+        playerName: "Charlie",
+      }),
+    });
+    expect(joinRes.status).toBe(200);
+    const joined = (await joinRes.json()) as JoinRoomResponse;
+    expect(joined.playerId).toBe("player3");
+    expect(joined.roomState.players).toHaveLength(3);
+
+    // Non-host cannot start
+    const badStartRes = await fetch(
+      `${baseUrl}/api/rooms/${created.roomId}/start`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Player-Token": joined.playerToken,
+        },
+        body: JSON.stringify({}),
+      },
+    );
+    expect(badStartRes.status).toBe(401);
+
+    // Host starts the 3-player match
+    const startRes = await fetch(`${baseUrl}/api/rooms/${created.roomId}/start`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Player-Token": created.playerToken,
+      },
+      body: JSON.stringify({}),
+    });
+    expect(startRes.status).toBe(200);
+
+    // Both human players complete mulligan (Bot Two submits automatically)
+    for (const token of [created.playerToken, joined.playerToken]) {
+      const mRes = await fetch(`${baseUrl}/api/rooms/${created.roomId}/actions`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Player-Token": token,
+        },
+        body: JSON.stringify({
+          type: "submit_mulligan",
+          payload: { replaceIds: [] },
+        }),
+      });
+      expect(mRes.status).toBe(200);
+    }
+
+    await hostSse.waitForEvent(
+      (e) =>
+        e.gameState?.phase === "action" &&
+        getActivePlayerId(e.gameState) === "player1",
+    );
+
+    // Player 3 concedes -> eliminated, match continues
+    const c3 = await fetch(`${baseUrl}/api/rooms/${created.roomId}/actions`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Player-Token": joined.playerToken,
+      },
+      body: JSON.stringify({ type: "concede", payload: {} }),
+    });
+    expect(c3.status).toBe(200);
+    const c3Body = (await c3.json()) as { ok: boolean; roomState: RoomStateEvent };
+    expect(c3Body.roomState.status).toBe("playing");
+    expect(c3Body.roomState.gameState?.winners).toBeNull();
+
+    // Player 1 concedes -> Bot Two (player2) wins
+    const c1 = await fetch(`${baseUrl}/api/rooms/${created.roomId}/actions`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Player-Token": created.playerToken,
+      },
+      body: JSON.stringify({ type: "concede", payload: {} }),
+    });
+    expect(c1.status).toBe(200);
+    const c1Body = (await c1.json()) as { ok: boolean; roomState: RoomStateEvent };
+    expect(c1Body.roomState.status).toBe("finished");
+    expect(c1Body.roomState.gameState?.winners).toEqual(["player2"]);
   });
 
   test("evicts idle rooms past TTL", () => {

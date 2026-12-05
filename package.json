@@ -1,6 +1,6 @@
 {
   "name": "@zephren/backend-tcg",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Reusable authoritative Express + SQLite + SSE multiplayer backend for TCG games built on @zephren/tcg-engine and @zephren/common-tcg.",
   "type": "module",
   "main": "./dist/index.js",
@@ -30,7 +30,10 @@
     "build": "bun run clean && bun run build:js && bun run build:types",
     "test": "bun test tests",
     "prepublishOnly": "bun run typecheck && bun run test && bun run build",
-    "package:publish": "npm version patch --no-git-tag-version && git add . && git commit -m 'Publish' && git push"
+    "package:publish": "npm version patch --no-git-tag-version && git add . && git commit -m 'Publish' && git push",
+    "packages:link": "bun run scripts/zephren-links.ts link",
+    "packages:unlink": "bun run scripts/zephren-links.ts unlink",
+    "packages:status": "bun run scripts/zephren-links.ts status"
   },
   "peerDependencies": {
     "@zephren/common-tcg": "^0.1.0",

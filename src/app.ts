@@ -92,6 +92,8 @@ export function createTcgApp<
     new RoomManager({
       starterDecks: config.starterDecks,
       match: config.match,
+      minPlayers: config.minPlayers,
+      maxPlayers: config.maxPlayers,
       roomTtlMs: config.roomTtlMs,
       botActionDelayMs: config.botActionDelayMs,
       maxBotActionsPerTurn: config.maxBotActionsPerTurn,

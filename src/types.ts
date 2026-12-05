@@ -38,10 +38,10 @@ export interface TcgMatchAdapter<
 > {
   /** Expands a DeckDefinition into the engine's deck card list. */
   expandDeck: (deck: DeckDefinition<TFaction>) => TDeckCard[];
-  /** Creates a fresh authoritative EngineState for two seated players. */
+  /** Creates a fresh authoritative EngineState for the seated players. */
   createMatch: (params: {
     matchId: string;
-    players: [TcgMatchPlayerSetup<TDeckCard>, TcgMatchPlayerSetup<TDeckCard>];
+    players: TcgMatchPlayerSetup<TDeckCard>[];
   }) => EngineState;
   /** Applies a player action to the authoritative EngineState. */
   applyAction: (
@@ -101,6 +101,10 @@ export interface TcgBackendConfig<
   dbPathEnvVar?: string;
   /** Fallback relative SQLite path when env var is unset (default: `"packages/data/tcg.db"`). */
   defaultDbPath?: string;
+  /** Minimum players required to start a match room (default: 2). */
+  minPlayers?: number;
+  /** Maximum players allowed in a match room (default: 2). */
+  maxPlayers?: number;
   /** Idle room eviction timeout in milliseconds (default: 2 hours). */
   roomTtlMs?: number;
   /** Delay between automated bot actions in milliseconds (default: 1500ms). */

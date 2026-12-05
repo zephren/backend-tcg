@@ -9,11 +9,14 @@ const createRoomSchema = z.object({
   deckId: z.string().min(1),
   playerName: z.string().max(24).optional(),
   isBot: z.boolean().optional(),
-  botOpponent: z
-    .object({
-      deckId: z.string().min(1),
-      playerName: z.string().max(24).optional(),
-    })
+  maxPlayers: z.number().int().min(2).optional(),
+  bots: z
+    .array(
+      z.object({
+        deckId: z.string().min(1),
+        playerName: z.string().max(24).optional(),
+      }),
+    )
     .optional(),
 });
 
@@ -81,21 +84,24 @@ export function createRoomsRouter<
       resolvedDeck = deckResult.deck;
     }
 
-    let resolvedBotOpponent: CreateRoomOptions<TFaction>["botOpponent"] =
-      parsed.data.botOpponent;
-    if (parsed.data.botOpponent && deckService) {
-      const botDeckResult = deckService.resolvePlayableDeck(
-        requesterAccountId,
-        parsed.data.botOpponent.deckId,
-      );
-      if (!botDeckResult.ok) {
-        res.status(400).json({ error: botDeckResult.error });
-        return;
+    let resolvedBots: CreateRoomOptions<TFaction>["bots"] = parsed.data.bots;
+    if (parsed.data.bots && deckService) {
+      const nextBots: NonNullable<CreateRoomOptions<TFaction>["bots"]> = [];
+      for (const bot of parsed.data.bots) {
+        const botDeckResult = deckService.resolvePlayableDeck(
+          requesterAccountId,
+          bot.deckId,
+        );
+        if (!botDeckResult.ok) {
+          res.status(400).json({ error: botDeckResult.error });
+          return;
+        }
+        nextBots.push({
+          ...bot,
+          resolvedDeck: botDeckResult.deck,
+        });
       }
-      resolvedBotOpponent = {
-        ...parsed.data.botOpponent,
-        resolvedDeck: botDeckResult.deck,
-      };
+      resolvedBots = nextBots;
     }
 
     const result = manager.createRoom(
@@ -104,8 +110,9 @@ export function createRoomsRouter<
       {
         isBot: isHostBot,
         accountId: !isHostBot && req.account ? req.account.id : null,
+        maxPlayers: parsed.data.maxPlayers,
         resolvedDeck,
-        botOpponent: resolvedBotOpponent,
+        bots: resolvedBots,
       },
     );
     if (!result.ok) {
@@ -171,6 +178,24 @@ export function createRoomsRouter<
     }
 
     res.status(200).json(result.response);
+  });
+
+  router.post("/rooms/:roomId/start", (req, res) => {
+    const result = manager.startRoom(req.params.roomId, readPlayerToken(req));
+    if (!result.ok) {
+      const status =
+        result.code === "not_found"
+          ? 404
+          : result.code === "unauthorized"
+            ? 401
+            : result.code === "not_ready"
+              ? 409
+              : 400;
+      res.status(status).json({ ok: false, error: result.error });
+      return;
+    }
+
+    res.status(200).json({ ok: true, roomState: result.roomState });
   });
 
   router.get("/rooms/:roomId/state", (req, res) => {
