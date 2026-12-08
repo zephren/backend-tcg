@@ -16,14 +16,14 @@
         "@types/cookie-parser": "^1.4.10",
         "@types/cors": "^2.8.19",
         "@types/express": "^5.0.6",
-        "@zephren/common-tcg": "^0.1.9",
-        "@zephren/tcg-engine": "^0.1.7",
+        "@zephren/common-tcg": "^0.1.10",
+        "@zephren/tcg-engine": "^0.1.8",
         "eventsource-client": "^1.2.0",
         "typescript": "^7.0.2",
       },
       "peerDependencies": {
-        "@zephren/common-tcg": "^0.1.9",
-        "@zephren/tcg-engine": "^0.1.7",
+        "@zephren/common-tcg": "^0.1.10",
+        "@zephren/tcg-engine": "^0.1.8",
       },
     },
   },
@@ -190,9 +190,9 @@
 
     "@zephren/common": ["@zephren/common@0.1.1", "https://npm.pkg.github.com/download/@zephren/common/0.1.1/11ac42f33c50f0824d445971fb8f3f3084a6acaf", { "dependencies": { "@tiptap/core": "^3.34.0", "@tiptap/extension-hard-break": "^3.34.0", "@tiptap/extension-list": "^3.34.0", "@tiptap/extension-mention": "^3.34.0", "@tiptap/extension-paragraph": "^3.34.0", "@tiptap/pm": "^3.34.0", "@tiptap/react": "^3.34.0", "@tiptap/starter-kit": "^3.34.0", "@tiptap/suggestion": "^3.34.0", "eventsource-client": "^1.2.0", "lucide-react": "^1.75.0", "markdown-it-task-lists": "^2.1.1", "react-markdown": "^10.1.0", "remark-directive": "^4.0.0", "remark-gfm": "^4.0.1", "tiptap-markdown": "^0.9.0", "unist-util-visit": "^5.2.0" }, "peerDependencies": { "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0", "react-router": "^7.0.0" }, "bin": { "bump-version": "dist/bin/bump-version.js" } }, "sha512-Zs7UCCCKGsPtdmXcqGrOGOEL8T3CrbDbGAiXIdkQQMFDVWbcfOJPKQk9p4rvG7AwbSy7vZ+cHDGuFUiIXm5ppA=="],
 
-    "@zephren/common-tcg": ["@zephren/common-tcg@0.1.9", "https://npm.pkg.github.com/download/@zephren/common-tcg/0.1.9/792c6c0ff62e28e5a677ec07bf441847564add20", { "dependencies": { "lucide-react": "^1.75.0" }, "peerDependencies": { "@zephren/common": "^0.1.10", "@zephren/tcg-engine": "^0.1.7", "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0", "react-router": "^7.0.0", "three": "^0.186.0" }, "bin": { "tcg-missing-art": "dist/scripts/list-missing-art.js", "tcg-optimize-art": "dist/scripts/optimize-card-art.js" } }, "sha512-70qBZAgPm0o1Vp+MQtAiZjqXNoFbf2hIgoPR3BXNoP/Cpw7EychzuY/1q+DTJZchaKQ2AW3U1PswsZrGOL9Jzg=="],
+    "@zephren/common-tcg": ["@zephren/common-tcg@0.1.10", "https://npm.pkg.github.com/download/@zephren/common-tcg/0.1.10/eb45bdb64cebd73288946c550970b54dfb170329", { "dependencies": { "lucide-react": "^1.75.0" }, "peerDependencies": { "@zephren/common": "^0.1.11", "@zephren/tcg-engine": "^0.1.8", "react": "^18.0.0 || ^19.0.0", "react-dom": "^18.0.0 || ^19.0.0", "react-router": "^7.0.0", "three": "^0.186.0" }, "bin": { "tcg-missing-art": "dist/scripts/list-missing-art.js", "tcg-optimize-art": "dist/scripts/optimize-card-art.js" } }, "sha512-Q1smvyQ/5pR9Dpe/ROO1Z5+JpUZKxh3UXptbcPfL2VJYim80QXqxV7OiEc7a6Xzas4cAPKvUCQW2UM7ICwXPMQ=="],
 
-    "@zephren/tcg-engine": ["@zephren/tcg-engine@0.1.7", "https://npm.pkg.github.com/download/@zephren/tcg-engine/0.1.7/c0518dd476f1ad968366fc217dd018956a9bc148", { "dependencies": { "zod": "^4.6.7" } }, "sha512-gx8tEwUIC6a3KkzTqoxLOQE8RcXujzelM6SR+rHfCYr+YQ4lLl/ML5LGyfNIwyOkzmX+Hj79aaAzqCRNOPjZ+A=="],
+    "@zephren/tcg-engine": ["@zephren/tcg-engine@0.1.8", "https://npm.pkg.github.com/download/@zephren/tcg-engine/0.1.8/1e06f5b06ac354d0454f599866e5048be58354a0", { "dependencies": { "zod": "^4.6.7" } }, "sha512-klqsFDnnWsDMT+3Y7mV4A+YdLZYIqs7naYgmQRdUEeZGTpRtvGea92n2t17k7N1GwCg4RSuOkWlnvbFQMHBYiQ=="],
 
     "accepts": ["accepts@2.0.0", "", { "dependencies": { "mime-types": "^3.0.0", "negotiator": "^1.0.0" } }, "sha512-5cvg6CtKwfgdmVqY1WIiXKc3Q1bkRqGLi+2W/6ao+6Y7gu/RCwRuAhGEzh5B4KlszSuTLgZYuqFqo5bImjNKng=="],
 
