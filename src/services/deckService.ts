@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import type { Database } from "bun:sqlite";
 import {
+  ALL_HOLO_SHADER_IDS,
   cloneStarterDeckWithInventory,
   deckSlotsToDeckDefinition,
   deriveDeckFactions,
@@ -29,13 +30,9 @@ interface DeckRow {
   updated_at: string;
 }
 
-const VALID_SHADERS: ReadonlySet<string> = new Set<HoloShaderId>([
-  "none",
-  "silver",
-  "etched",
-  "cosmos",
-  "prismatic",
-]);
+const VALID_SHADERS: ReadonlySet<string> = new Set<HoloShaderId>(
+  ALL_HOLO_SHADER_IDS,
+);
 
 const VALID_VARIANTS: ReadonlySet<string> = new Set<CardVariant>([
   "standard",

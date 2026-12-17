@@ -1,16 +1,13 @@
 import { Router, type Response } from "express";
 import { z } from "zod";
-import type { BaseCollectibleCard } from "@zephren/common-tcg";
+import {
+  ALL_HOLO_SHADER_IDS,
+  type BaseCollectibleCard,
+} from "@zephren/common-tcg";
 import { requireAccountMiddleware } from "../middleware/auth";
 import { DeckService, DeckServiceError } from "../services/deckService";
 
-const holoShaderSchema = z.enum([
-  "none",
-  "silver",
-  "etched",
-  "cosmos",
-  "prismatic",
-]);
+const holoShaderSchema = z.enum(ALL_HOLO_SHADER_IDS);
 
 const cardVariantSchema = z.enum(["standard", "full-art"]);
 const holoMaskSchema = z.enum(["art-only", "border-only", "full-face"]);

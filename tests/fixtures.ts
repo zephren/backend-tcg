@@ -61,7 +61,15 @@ export const TEST_BOOSTER_PACKS: readonly BoosterPackConfig<
       { rarityWeights: { rare: 100 } },
     ],
     holoChanceByRarity: { common: 0.1, rare: 0.5 },
-    holoShaderWeights: { silver: 50, etched: 25, cosmos: 15, prismatic: 10 },
+    holoShaderWeights: {
+      silver: 36,
+      etched: 26,
+      cosmos: 17,
+      prismatic: 10,
+      "bronze-foil": 6,
+      "silver-foil": 3,
+      "gold-foil": 2,
+    },
     fullArtChanceByRarity: { common: 0.05, rare: 0.25 },
   },
 ];
